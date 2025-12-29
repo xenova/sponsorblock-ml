@@ -14,7 +14,7 @@ import csv
 import re
 import random
 import logging
-from youtube_transcript_api import YouTubeTranscriptApi, CouldNotRetrieveTranscript, YouTubeRequestFailed, TooManyRequests
+from youtube_transcript_api import YouTubeTranscriptApi, CouldNotRetrieveTranscript, YouTubeRequestFailed
 import os
 import json
 import time
@@ -176,7 +176,9 @@ def parse_transcript_json(json_data, granularity):
 
 def list_transcripts(video_id):
     try:
-        return YouTubeTranscriptApi.list_transcripts(video_id)
+        ytt_api = YouTubeTranscriptApi()
+        transcript_list = ytt_api.list(video_id)
+        return(transcript_list)
     except json.decoder.JSONDecodeError:
         return None
 
@@ -219,7 +221,7 @@ def get_words(video_id, process=True, transcript_type='auto', fallback='manual',
                 if raw_transcript:
                     raw_transcript_json = json.loads(raw_transcript)
 
-    except (TooManyRequests, YouTubeRequestFailed):
+    except (YouTubeRequestFailed):
         raise  # Cannot recover from these errors and do not mark as empty transcript
 
     except requests.exceptions.RequestException:  # Can recover
